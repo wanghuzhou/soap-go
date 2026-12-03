@@ -141,8 +141,9 @@ jobs:
             printf '%s\n' \
               'soap-go for Linux' \
               '' \
-              'Requires GTK 3 and WebKitGTK 4.1, e.g. on Debian/Ubuntu:' \
-              '    sudo apt install libwebkit2gtk-4.1-0' \
+              'Requires GTK 3, e.g. on Debian/Ubuntu:' \
+              '    sudo apt install libgtk-3-0' \
+              '    # Ubuntu 24.04+: sudo apt install libgtk-3-0t64' \
               '' \
               'Run:  ./start.sh   (or ./soap-go -data ./data)' \
               > "${STAGE}/LINUX-README.txt"

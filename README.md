@@ -31,6 +31,7 @@ SOAP / WSDL / OpenAPI 接口调试桌面工具，用 **Go + MyGo 原生 UI**（�
 
 - Windows：运行 `soap-go.exe`
 - macOS：把 `soap-go.app` 拖进「应用程序」后打开
+- Linux：解压后运行 `start.sh`；需要 GTK 3
 
 首次运行会自动创建数据目录与默认工作空间。
 
@@ -99,7 +100,7 @@ internal/      业务包
 - 自动创建 GitHub Release，附 `SHA256SUMS.txt`
 ## 说明
 
-- 界面由 MyGo 的原生 UI 工具包绘制，不依赖 WebView
+- 界面由 MyGo 的原生 UI 工具包绘制，不依赖 WebView（Linux 运行需要 GTK 3）
 - 项目树节点的操作（新建项目/目录/请求、导入项目的服务/操作/请求，以及重命名、复制、删除）都在**右键菜单**里。
 - 新建项目是普通 HTTP 项目：可在项目或目录下直接创建请求；SOAP 请求只能由 SoapUI / WSDL 导入产生；普通 HTTP 项目不支持导出 SoapUI XML。
 - 普通 HTTP 项目可以从 OpenAPI 3.x 文档导入，也可以导出为 OpenAPI 3.x（JSON / YAML）；导入时会保留 paths、path/query/header 参数、请求体与响应示例，未识别的 OpenAPI 关键字会被忽略。
