@@ -62,6 +62,7 @@ func SendContext(ctx context.Context, req model.SendRequest, proxyCfg *model.Pro
 
 	// A file body is read here, inside the caller's sending goroutine, so a
 	// large binary upload never blocks the UI while it is read.
+	var bodyReader io.Reader
 	if req.FilePath != "" {
 		if info, statErr := os.Stat(req.FilePath); statErr == nil && info.Size() > maxRequestBodyBytes {
 			out.Error = fmt.Sprintf("上传文件超过 %d MB 上限", maxRequestBodyBytes>>20)
@@ -72,11 +73,10 @@ func SendContext(ctx context.Context, req model.SendRequest, proxyCfg *model.Pro
 			out.Error = "无法读取文件：" + err.Error()
 			return out
 		}
-		req.Body = string(data)
-	}
-
-	var bodyReader io.Reader
-	if req.Body != "" {
+		// bytes.Reader wraps data without copying it. Converting to string
+		// first would duplicate the whole file in memory.
+		bodyReader = bytes.NewReader(data)
+	} else if req.Body != "" {
 		bodyReader = bytes.NewBufferString(req.Body)
 	}
 
