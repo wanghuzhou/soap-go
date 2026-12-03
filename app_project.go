@@ -53,7 +53,7 @@ func (a *app) createProject(name string) {
 	if name == "" {
 		name = "新建项目"
 	}
-	saved, err := a.st.AddProject(model.Project{Name: name, Source: "native"})
+	saved, err := a.st.AddProject(model.Project{Name: name, Source: model.SourceNative})
 	if err != nil {
 		a.errMsg = "无法新建项目：" + err.Error()
 		return
@@ -230,7 +230,7 @@ func (a *app) importWSDLFile(path string) {
 		return
 	}
 	name := strings.TrimSuffix(filepath.Base(path), filepath.Ext(path))
-	a.persistWSDL(a.st, res, name, path, "wsdl")
+	a.persistWSDL(a.st, res, name, path, model.SourceWSDL)
 }
 
 // importWSDLURL downloads and parses a WSDL in the background, so a slow server
@@ -269,7 +269,7 @@ func (a *app) importWSDLURL(rawURL string) {
 				a.errMsg = err.Error()
 				a.importErr = err.Error()
 			} else {
-				a.persistWSDL(st, res, fetched.Name, fetched.FinalURL, "wsdl-url")
+				a.persistWSDL(st, res, fetched.Name, fetched.FinalURL, model.SourceWSDLURL)
 				a.importErr = ""
 				a.importOpen = false
 			}

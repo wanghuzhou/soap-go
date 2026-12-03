@@ -74,7 +74,7 @@ func toProject(doc *Document, filename string) (*model.Project, error) {
 		base = strings.TrimRight(strings.TrimSpace(doc.Servers[0].URL), "/")
 	}
 
-	project := &model.Project{Name: name, Source: "native"}
+	project := &model.Project{Name: name, Source: model.SourceNative}
 	groupIDs := map[string]string{} // tag name -> group id
 	paths := make([]string, 0, len(doc.Paths))
 	for path := range doc.Paths {

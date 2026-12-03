@@ -9,6 +9,15 @@ import (
 	"strings"
 )
 
+// Project sources describe where a project came from. The values are stored in
+// Project.Source and in workspace JSON, so they must stay stable.
+const (
+	SourceNative  = "native"
+	SourceSoapUI  = "soapui"
+	SourceWSDL    = "wsdl"
+	SourceWSDLURL = "wsdl-url"
+)
+
 // Project is the root container. It mirrors the structure of a SoapUI project
 // closely enough for import, while staying simple for our own needs.
 //
@@ -21,7 +30,7 @@ import (
 type Project struct {
 	ID     string         `json:"id"` // stable identifier for CRUD
 	Name   string         `json:"name"`
-	Source string         `json:"source"` // e.g. "soapui", "wsdl", "wsdl-url" or "native"
+	Source string         `json:"source"` // one of the Source* constants
 	Proxy  *ProxySettings `json:"proxy,omitempty"`
 	// Host is the project's base address, such as http://localhost/projectA.
 	// A request whose endpoint is a relative path is appended to it; a request
@@ -54,7 +63,7 @@ type Group struct {
 // 3.x description. Only a native (plain HTTP) project maps onto OpenAPI; SOAP
 // services imported from SoapUI or a WSDL have no matching shape.
 func (p Project) CanExportOpenAPI() bool {
-	return p.Source == "native"
+	return p.Source == SourceNative
 }
 
 // CanExportSoapUI reports whether this project may be exported as SoapUI XML.
@@ -65,7 +74,7 @@ func (p Project) CanExportOpenAPI() bool {
 // decision here means the UI and the exporter cannot disagree.
 func (p Project) CanExportSoapUI() bool {
 	switch p.Source {
-	case "soapui", "wsdl", "wsdl-url":
+	case SourceSoapUI, SourceWSDL, SourceWSDLURL:
 		return true
 	}
 	return false

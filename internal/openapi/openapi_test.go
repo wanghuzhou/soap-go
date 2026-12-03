@@ -97,7 +97,7 @@ func TestParseJSON(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Parse: %v", err)
 	}
-	if p.Name != "默认模块" || p.Source != "native" {
+	if p.Name != "默认模块" || p.Source != model.SourceNative {
 		t.Fatalf("project = %q/%q", p.Name, p.Source)
 	}
 	if len(p.Groups) != 1 || p.Groups[0].Name != "User" {
@@ -183,7 +183,7 @@ func TestParseRejectsSwagger(t *testing.T) {
 func TestBuildRoundTrip(t *testing.T) {
 	project := model.Project{
 		Name:   "示例",
-		Source: "native",
+		Source: model.SourceNative,
 		Groups: []model.Group{{ID: "g1", Name: "User"}},
 		Calls: []model.Call{
 			{Title: "列表", Method: "GET", Kind: model.KindHTTP, Endpoint: "https://api.test/user?username=z", FolderID: "g1"},
@@ -238,7 +238,7 @@ func TestBuildRoundTrip(t *testing.T) {
 // joined absolute address.
 func TestBuildUsesProjectHostAsServer(t *testing.T) {
 	project := model.Project{
-		Name: "hosted", Source: "native", Host: "http://localhost/projectA",
+		Name: "hosted", Source: model.SourceNative, Host: "http://localhost/projectA",
 		Calls: []model.Call{{Title: "列表", Method: "GET", Kind: model.KindHTTP, Endpoint: "/a/b/list"}},
 	}
 	doc, err := Build(project)
@@ -290,7 +290,7 @@ func TestMarshalYAMLShape(t *testing.T) {
 // TestBuildRefusesDuplicateMethodPath checks two requests that map to the same
 // OpenAPI operation make the export fail instead of silently dropping one.
 func TestBuildRefusesDuplicateMethodPath(t *testing.T) {
-	p := model.Project{Name: "P", Source: "native", Calls: []model.Call{
+	p := model.Project{Name: "P", Source: model.SourceNative, Calls: []model.Call{
 		{Title: "A", Method: "GET", Endpoint: "http://a.test/x"},
 		{Title: "B", Method: "GET", Endpoint: "http://b.test/x"},
 	}}

@@ -20,8 +20,8 @@ func TestImportSplitsDuplicateProjectIDs(t *testing.T) {
 	}
 
 	projects := []model.Project{
-		{ID: "dup", Name: "第一个", Source: "native"},
-		{ID: "dup", Name: "第二个", Source: "native"},
+		{ID: "dup", Name: "第一个", Source: model.SourceNative},
+		{ID: "dup", Name: "第二个", Source: model.SourceNative},
 	}
 	if _, err := reg.Import("导入", projects); err != nil {
 		t.Fatalf("Import: %v", err)

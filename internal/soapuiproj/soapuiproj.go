@@ -138,7 +138,7 @@ func Parse(data []byte) (*model.Project, error) {
 		return nil, errors.New("根元素不是 soapui-project，可能不是 SoapUI 项目文件")
 	}
 
-	proj := &model.Project{Name: raw.Name, Source: "soapui"}
+	proj := &model.Project{Name: raw.Name, Source: model.SourceSoapUI}
 
 	for _, xi := range raw.Interfaces {
 		svc := model.Service{Name: xi.Name, Wsdl: xi.Definition}

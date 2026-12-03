@@ -284,11 +284,11 @@ type callDrag struct {
 // sourceLabel is the short badge shown next to a project name.
 func sourceLabel(source string) string {
 	switch source {
-	case "soapui":
+	case model.SourceSoapUI:
 		return "SoapUI"
-	case "wsdl":
+	case model.SourceWSDL:
 		return "WSDL"
-	case "wsdl-url":
+	case model.SourceWSDLURL:
 		return "WSDL URL"
 	default:
 		return "HTTP"

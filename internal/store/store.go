@@ -90,7 +90,7 @@ func backfillWSDLCalls(projects []model.Project) bool {
 	changed := false
 	for pi := range projects {
 		project := &projects[pi]
-		if project.Source != "wsdl" && project.Source != "wsdl-url" {
+		if project.Source != model.SourceWSDL && project.Source != model.SourceWSDLURL {
 			continue
 		}
 		for si := range project.Services {

@@ -58,7 +58,7 @@ func TestParseSample(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Parse: %v", err)
 	}
-	if p.Name != "AHOrgDept-rpc" || p.Source != "native" {
+	if p.Name != "AHOrgDept-rpc" || p.Source != model.SourceNative {
 		t.Fatalf("project = %q/%q", p.Name, p.Source)
 	}
 	if len(p.Calls) != 2 {

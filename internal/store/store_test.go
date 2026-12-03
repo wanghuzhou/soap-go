@@ -205,7 +205,7 @@ func TestBackfillsLegacyWSDLCalls(t *testing.T) {
 	legacy := []model.Project{{
 		ID:     "p1",
 		Name:   "Legacy",
-		Source: "wsdl-url",
+		Source: model.SourceWSDLURL,
 		Services: []model.Service{{
 			ID:   "s1",
 			Name: "Svc",

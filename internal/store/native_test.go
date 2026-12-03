@@ -13,7 +13,7 @@ func newNativeStore(t *testing.T) (*Store, model.Project) {
 	if err != nil {
 		t.Fatalf("New: %v", err)
 	}
-	p, err := s.AddProject(model.Project{Name: "native", Source: "native"})
+	p, err := s.AddProject(model.Project{Name: "native", Source: model.SourceNative})
 	if err != nil {
 		t.Fatalf("AddProject: %v", err)
 	}
@@ -117,7 +117,7 @@ func TestProjectCallCRUD(t *testing.T) {
 // on import.
 func TestEnsureIDsCoversNativeTree(t *testing.T) {
 	p := model.Project{
-		Name: "n", Source: "native",
+		Name: "n", Source: model.SourceNative,
 		Groups: []model.Group{{Name: "g", ID: "dup"}, {Name: "h", ID: "dup"}},
 		Calls:  []model.Call{{Title: "c", ID: "dup"}},
 	}

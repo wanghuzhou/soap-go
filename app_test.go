@@ -1601,7 +1601,7 @@ func TestTopBarMenus(t *testing.T) {
 	// A SoapUI-sourced project also keeps its exports off the more menu.
 	a.createProject("S")
 	a.reload()
-	a.projects[1].Source = "soapui"
+	a.projects[1].Source = model.SourceSoapUI
 	a.pid = a.projects[1].ID
 	tt.Frame()
 	if err := tt.Click("更多"); err != nil {
@@ -1639,7 +1639,7 @@ func TestProjectPageExports(t *testing.T) {
 	}
 
 	// A SoapUI project offers the SoapUI export and no OpenAPI one.
-	a.projects[0].Source = "soapui"
+	a.projects[0].Source = model.SourceSoapUI
 	a.openProjectPage(a.projects[0].ID)
 	tt.Frame()
 	if !tt.HasText("导出 SoapUI XML…") {
@@ -2769,7 +2769,7 @@ func TestImportOpenAPICreatesNativeProject(t *testing.T) {
 		t.Fatalf("projects = %d", len(a.projects))
 	}
 	p := a.projects[0]
-	if p.Source != "native" || p.Name != "OpenAPI 演示" {
+	if p.Source != model.SourceNative || p.Name != "OpenAPI 演示" {
 		t.Fatalf("project = %q/%q", p.Name, p.Source)
 	}
 	if len(p.Calls) != 1 || len(p.Groups) != 1 {
@@ -2809,7 +2809,7 @@ func TestImportHTTPFileCreatesNativeProject(t *testing.T) {
 		t.Fatalf("projects = %d", len(a.projects))
 	}
 	p := a.projects[0]
-	if p.Source != "native" || p.Name != "demo" {
+	if p.Source != model.SourceNative || p.Name != "demo" {
 		t.Fatalf("project = %q/%q", p.Name, p.Source)
 	}
 	if len(p.Calls) != 1 {
@@ -2832,7 +2832,7 @@ func TestImportHTTPFileCreatesNativeProject(t *testing.T) {
 // saved tab and never a dirty one, and never the tab just opened.
 func TestTabLimitClosesOldestSaved(t *testing.T) {
 	a := newTestApp(t)
-	proj, err := a.st.AddProject(model.Project{Name: "Tabs", Source: "native"})
+	proj, err := a.st.AddProject(model.Project{Name: "Tabs", Source: model.SourceNative})
 	if err != nil {
 		t.Fatalf("AddProject: %v", err)
 	}
@@ -2949,7 +2949,7 @@ func TestBodyTypeLabelsEnglish(t *testing.T) {
 func tabTestApp(t *testing.T, n int) (*app, []string) {
 	t.Helper()
 	a := newTestApp(t)
-	proj, err := a.st.AddProject(model.Project{Name: "Tabs", Source: "native"})
+	proj, err := a.st.AddProject(model.Project{Name: "Tabs", Source: model.SourceNative})
 	if err != nil {
 		t.Fatalf("AddProject: %v", err)
 	}
@@ -3468,7 +3468,7 @@ func TestBackgroundWritesUseCapturedStore(t *testing.T) {
 	if err != nil {
 		t.Fatalf("store.New: %v", err)
 	}
-	p, err := st2.AddProject(model.Project{Name: "P", Source: "native"})
+	p, err := st2.AddProject(model.Project{Name: "P", Source: model.SourceNative})
 	if err != nil {
 		t.Fatalf("AddProject: %v", err)
 	}
@@ -3490,7 +3490,7 @@ func TestBackgroundWritesUseCapturedStore(t *testing.T) {
 	}
 
 	a.persistWSDL(st2, &wsdl.Result{Name: "W", Operations: []model.Operation{{Name: "Op"}}},
-		"fallback", "src", "wsdl")
+		"fallback", "src", model.SourceWSDL)
 	list = st2.List()
 	if len(list) != 2 || list[1].Name != "W" {
 		t.Fatal("the WSDL project did not land in the store the import started in")

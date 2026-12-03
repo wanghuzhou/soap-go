@@ -185,7 +185,7 @@ func build(reqs []rawRequest, vars map[string]string, filename string) *model.Pr
 	if name == "" {
 		name = "HTTP 项目"
 	}
-	project := &model.Project{Name: name, Source: "native"}
+	project := &model.Project{Name: name, Source: model.SourceNative}
 	for _, r := range reqs {
 		project.Calls = append(project.Calls, callFrom(r, vars))
 	}

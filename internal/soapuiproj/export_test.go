@@ -11,7 +11,7 @@ func TestMarshalRoundTrip(t *testing.T) {
 	orig := model.Project{
 		ID:     "p1",
 		Name:   "往返项目",
-		Source: "soapui",
+		Source: model.SourceSoapUI,
 		Services: []model.Service{{
 			ID:   "s1",
 			Name: "Svc",
@@ -74,7 +74,7 @@ func TestMarshalEscapedBody(t *testing.T) {
 	// must still round-trip.
 	orig := model.Project{
 		Name:   "esc",
-		Source: "soapui",
+		Source: model.SourceSoapUI,
 		Services: []model.Service{{
 			Name: "S",
 			Operations: []model.Operation{{
@@ -101,7 +101,7 @@ func TestMarshalEscapedBody(t *testing.T) {
 func TestMarshalTestStepAction(t *testing.T) {
 	orig := model.Project{
 		Name:   "ts",
-		Source: "soapui",
+		Source: model.SourceSoapUI,
 		TestSuites: []model.TestSuite{{
 			Name: "suite",
 			TestCases: []model.TestCase{{
@@ -130,7 +130,7 @@ func TestMarshalTestStepAction(t *testing.T) {
 }
 
 func TestMarshalRefusesNative(t *testing.T) {
-	if _, err := Marshal(model.Project{Name: "n", Source: "native"}); err == nil {
+	if _, err := Marshal(model.Project{Name: "n", Source: model.SourceNative}); err == nil {
 		t.Fatal("Marshal must refuse a native project")
 	}
 }

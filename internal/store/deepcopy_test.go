@@ -255,7 +255,7 @@ func TestDeepCopyCoversAuth(t *testing.T) {
 	if err != nil {
 		t.Fatalf("New: %v", err)
 	}
-	p, err := s.AddProject(model.Project{Name: "P", Source: "native"})
+	p, err := s.AddProject(model.Project{Name: "P", Source: model.SourceNative})
 	if err != nil {
 		t.Fatalf("AddProject: %v", err)
 	}
