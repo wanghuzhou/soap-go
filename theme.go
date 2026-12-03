@@ -1,6 +1,10 @@
 package main
 
-import "github.com/egoist/mygo/ui"
+import (
+	"runtime"
+
+	"github.com/egoist/mygo/ui"
+)
 
 // soap-go's palette. It starts from MyGo's built-in themes (so every widget
 // keeps the colors it expects) and restyles the surfaces, borders and accent
@@ -135,4 +139,143 @@ func newLightTheme() *ui.Theme {
 	t.Radius = 8
 	t.Spacing = 4
 	return t
+}
+
+func (a *app) theme() *ui.Theme {
+	th := a.lightTheme
+	if a.dark {
+		th = a.darkTheme
+	}
+	// Apply the user's interface font ("" is the system's) and size. The size
+	// also becomes Context's default text size, and the explicit sizes written
+	// in the view are scaled by us() to match it.
+	th.Font = fontFamily(a.uiFontChoice)
+	if a.uiFontSize > 0 {
+		th.FontSize = float32(a.uiFontSize)
+	}
+	// The accent covers POST tags, primary buttons, splitters and focus rings,
+	// so one pick repaints the whole chrome.
+	applyAccent(th, accentHex(a.accent))
+	return th
+}
+
+// uiBaseFontSize is the theme's default text size on this platform: the size
+// the view's explicit FontSize literals were written against, so us() leaves
+// them unchanged at the default setting.
+func uiBaseFontSize() float64 {
+	if runtime.GOOS == "darwin" {
+		return 13
+	}
+	return 14
+}
+
+// us scales a font size written in the view by the user's interface font-size
+// setting, so every label grows or shrinks in proportion. At the default the
+// base is returned unchanged.
+func (a *app) us(base float32) float32 {
+	size := a.uiFontSize
+	if size <= 0 {
+		size = uiBaseFontSize()
+	}
+	return base * float32(size/uiBaseFontSize())
+}
+
+// syncEditorFont applies the editor font (a "" family is the system's
+// monospaced font) and size to the request and response editors. It runs each
+// frame so a change in the settings dialog shows at once.
+func (a *app) syncEditorFont() {
+	f := ui.Font{Family: fontFamily(a.editorFontChoice)}
+	if a.editorFontSize > 0 {
+		f.Size = float32(a.editorFontSize)
+	}
+	if a.xmlEd != nil {
+		a.xmlEd.Font = f
+	}
+	if a.respEd != nil {
+		a.respEd.Font = f
+	}
+}
+
+// resetFontSettings restores the interface and editor fonts to their defaults.
+func (a *app) resetFontSettings() {
+	a.uiFontChoice = systemFontLabel
+	a.uiFontSize = uiBaseFontSize()
+	a.editorFontChoice = systemFontLabel
+	a.editorFontSize = 13
+}
+
+// systemFontLabel is the dropdown choice that means the system's own font.
+const systemFontLabel = "系统默认"
+
+// uiFontOptions and editorFontOptions are the families the settings dialog
+// offers; the first choice is the system's own font. They differ per platform
+// because each OS ships its own common typefaces (PingFang on macOS, Segoe UI
+// on Windows), so the list only names fonts the user actually has.
+var uiFontOptions, editorFontOptions []string
+
+func init() {
+	if runtime.GOOS == "darwin" {
+		uiFontOptions = []string{
+			systemFontLabel, "PingFang SC", "Helvetica Neue", "Helvetica", "Hiragino Sans GB", "Songti SC", "Arial",
+		}
+		editorFontOptions = []string{
+			systemFontLabel, "SF Mono", "Menlo", "Monaco", "JetBrains Mono", "Fira Code", "Courier New",
+		}
+	} else {
+		uiFontOptions = []string{
+			systemFontLabel, "Segoe UI", "Microsoft YaHei UI", "微软雅黑", "Arial", "Tahoma", "Verdana",
+		}
+		editorFontOptions = []string{
+			systemFontLabel, "Cascadia Code", "Consolas", "JetBrains Mono", "Fira Code", "Courier New", "Source Code Pro",
+		}
+	}
+}
+
+// fontFamily maps a dropdown choice to a theme font family; "" is the
+// system's.
+func fontFamily(choice string) string {
+	if choice == "" || choice == systemFontLabel {
+		return ""
+	}
+	return choice
+}
+
+// normalizeFontChoice maps a stored family back to a dropdown choice from the
+// given options. A family those options do not offer—for example one saved on
+// another OS—maps to the system font, so the dropdown never shows a blank
+// entry.
+func normalizeFontChoice(family string, options []string) string {
+	if family == "" {
+		return systemFontLabel
+	}
+	for _, f := range options {
+		if f == family {
+			return family
+		}
+	}
+	return systemFontLabel
+}
+
+// setDark switches the theme and persists the choice; both the top bar toggle
+// and the settings dialog use it.
+func (a *app) setDark(dark bool) {
+	if a.dark == dark {
+		return
+	}
+	a.dark = dark
+	a.applyWindowButtons()
+	a.saveUIState()
+}
+
+// setAccent picks the theme color and persists it. An empty string restores
+// the current theme's default accent.
+func (a *app) setAccent(hex string) {
+	if hex != "" && normalizeAccent(hex) == "" {
+		return
+	}
+	if a.accent == hex {
+		return
+	}
+	a.accent = hex
+	a.saveUIState()
 }
